@@ -1,0 +1,36 @@
+# Maven build output
+**/target/
+**/.mvn/
+
+# IDE files
+**/.idea/
+**/.vscode/
+**/*.iml
+**/*.classpath
+**/*.project
+**/.settings/
+
+# Node / E2E
+e2e-tests/node_modules/
+e2e-tests/playwright-report/
+e2e-tests/test-results/
+
+# Git
+.git/
+.gitignore
+
+# Secrets — never send to Docker daemon
+keys/
+*.pem
+*.key
+.env
+
+# Docs / misc
+DEVELOPER_GUIDE.md
+*.md
+helm/
+k8s/
+monitoring/
+scripts/
+.github/
+.claude/

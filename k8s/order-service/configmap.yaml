@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-service-config
+  namespace: superchain
+data:
+  kafka-bootstrap-servers: "kafka.superchain.svc.cluster.local:9092"
+  zipkin-endpoint: "http://zipkin.superchain.svc.cluster.local:9411/api/v2/spans"
+  log-level: "INFO"

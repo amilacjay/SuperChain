@@ -1,0 +1,86 @@
+groups:
+  - name: superchain.service.health
+    interval: 30s
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "{{ $labels.job }} (instance {{ $labels.instance }}) has been unreachable for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: |
+          rate(http_server_requests_seconds_count{status=~"5.."}[5m])
+          /
+          rate(http_server_requests_seconds_count[5m])
+          > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP 5xx error rate on {{ $labels.job }}"
+          description: "{{ $labels.job }} has a 5xx error rate of {{ $value | humanizePercentage }} over the last 5 minutes."
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            rate(http_server_requests_seconds_bucket[5m])
+          ) > 2.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High P95 latency on {{ $labels.job }}"
+          description: "{{ $labels.job }} P95 response time is {{ $value }}s (threshold: 2s)."
+
+  - name: superchain.kafka
+    interval: 30s
+    rules:
+      - alert: KafkaConsumerLag
+        expr: kafka_consumer_fetch_manager_records_lag > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka consumer lag is high"
+          description: "Consumer group {{ $labels.group }} on topic {{ $labels.topic }} has a lag of {{ $value }} records."
+
+      - alert: KafkaConsumerLagCritical
+        expr: kafka_consumer_fetch_manager_records_lag > 10000
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka consumer lag is critically high"
+          description: "Consumer group {{ $labels.group }} on topic {{ $labels.topic }} has a lag of {{ $value }} records — consumers may be stuck."
+
+  - name: superchain.inventory
+    interval: 30s
+    rules:
+      - alert: InventoryCacheHitRatioLow
+        expr: inventory_cache_hit_ratio < 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Inventory Redis cache hit ratio is critically low"
+          description: "Cache hit ratio is {{ $value | humanizePercentage }}. Most requests are hitting the database — check Redis connectivity."
+
+  - name: superchain.jvm
+    interval: 30s
+    rules:
+      - alert: JvmMemoryPressure
+        expr: |
+          jvm_memory_used_bytes{area="heap"}
+          /
+          jvm_memory_max_bytes{area="heap"}
+          > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "JVM heap usage above 85% on {{ $labels.job }}"
+          description: "{{ $labels.job }} heap usage is {{ $value | humanizePercentage }}."

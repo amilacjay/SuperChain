@@ -1,0 +1,44 @@
+# ─── Secrets (NEVER commit) ───────────────────────────────────────────────────
+.env
+*.pem
+*.key
+*.p12
+*.jks
+
+# ─── Maven ────────────────────────────────────────────────────────────────────
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ─── IDE ─────────────────────────────────────────────────────────────────────
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.swp
+*.swo
+
+# ─── OS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Docker ──────────────────────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ─── Node / Playwright ───────────────────────────────────────────────────────
+node_modules/
+e2e-tests/node_modules/
+e2e-tests/playwright-report/
+e2e-tests/test-results/
+
+# ─── Logs ────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── Spring Boot ─────────────────────────────────────────────────────────────
+spring-shell.log
+
+# ─── Claude Code internal state ──────────────────────────────────────────────
+.claude/

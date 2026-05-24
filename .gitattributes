@@ -1,0 +1,18 @@
+# Normalise all text files to LF in the repository; check out as-is on all platforms
+* text=auto eol=lf
+
+# Force LF for files that must stay LF (shell scripts, Dockerfiles, YAML)
+*.sh    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+Dockerfile* text eol=lf
+
+# Force CRLF for Windows-only batch scripts
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Binary files — no line-ending conversion
+*.jar   binary
+*.png   binary
+*.jpg   binary
+*.pdf   binary

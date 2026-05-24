@@ -1,0 +1,14 @@
+apiVersion: v2
+name: superchain
+description: SuperChain Enterprise Supply Chain Platform
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - supply-chain
+  - microservices
+  - spring-boot
+home: https://github.com/chamikara-amila/superchain
+maintainers:
+  - name: Chamikara Amila
+    email: chamikara.amila@gmail.com

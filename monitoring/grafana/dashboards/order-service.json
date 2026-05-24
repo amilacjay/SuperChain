@@ -1,0 +1,102 @@
+{
+  "id": null,
+  "uid": "superchain-order-service",
+  "title": "SuperChain — Order Service",
+  "tags": ["superchain", "order-service"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Orders Created per Minute",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "lineWidth": 2 } },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "rate(orders_created_total[1m]) * 60", "legendFormat": "Orders / min", "refId": "A" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 2,
+      "type": "piechart",
+      "title": "Order Status Distribution",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "options": { "pieType": "pie", "legend": { "displayMode": "table", "placement": "right" } },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "targets": [
+        { "expr": "sum by (status) (orders_by_status_total)", "legendFormat": "{{status}}", "refId": "A" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Order Processing Duration P95 (seconds)",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "fieldConfig": {
+        "defaults": { "unit": "s", "custom": { "lineWidth": 2 } },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, rate(http_server_requests_seconds_bucket{job=\"order-service\",uri=\"/api/v1/orders\",method=\"POST\"}[5m]))", "legendFormat": "P95 Create Order", "refId": "A" },
+        { "expr": "histogram_quantile(0.50, rate(http_server_requests_seconds_bucket{job=\"order-service\",uri=\"/api/v1/orders\",method=\"POST\"}[5m]))", "legendFormat": "P50 Create Order", "refId": "B" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "HTTP Requests by Status Code",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "custom": { "lineWidth": 2 } },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"order-service\"}[5m]))", "legendFormat": "{{status}}", "refId": "A" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "JVM Heap Usage",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "custom": { "lineWidth": 2 } },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "jvm_memory_used_bytes{job=\"order-service\",area=\"heap\"}", "legendFormat": "Used Heap", "refId": "A" },
+        { "expr": "jvm_memory_max_bytes{job=\"order-service\",area=\"heap\"}", "legendFormat": "Max Heap", "refId": "B" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Active DB Connections",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 15 }, { "color": "red", "value": 19 }] } },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "hikaricp_connections_active{job=\"order-service\"}", "legendFormat": "Active", "refId": "A" }
+      ],
+      "datasource": "Prometheus"
+    }
+  ]
+}

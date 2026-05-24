@@ -1,0 +1,44 @@
+replicaCount: 1
+
+services:
+  apiGateway:
+    resources:
+      requests:
+        cpu: 128m
+        memory: 256Mi
+      limits:
+        cpu: 250m
+        memory: 512Mi
+
+  orderService:
+    resources:
+      requests:
+        cpu: 128m
+        memory: 256Mi
+      limits:
+        cpu: 250m
+        memory: 512Mi
+
+  inventoryService:
+    resources:
+      requests:
+        cpu: 128m
+        memory: 256Mi
+      limits:
+        cpu: 250m
+        memory: 512Mi
+
+  notificationService:
+    resources:
+      requests:
+        cpu: 64m
+        memory: 128Mi
+      limits:
+        cpu: 128m
+        memory: 256Mi
+
+logging:
+  level: DEBUG
+
+autoscaling:
+  enabled: false

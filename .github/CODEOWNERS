@@ -1,0 +1,23 @@
+# SuperChain CODEOWNERS
+# Each line is a file pattern followed by one or more owners.
+# Order matters — the last matching pattern takes precedence.
+
+# Default owner for everything
+* @chamikara-amila
+
+# Service-specific ownership
+/order-service/ @chamikara-amila
+/inventory-service/ @chamikara-amila
+/notification-service/ @chamikara-amila
+/api-gateway/ @chamikara-amila
+/shared-lib/ @chamikara-amila
+
+# Infrastructure and platform
+/k8s/ @chamikara-amila
+/helm/ @chamikara-amila
+/docker-compose*.yml @chamikara-amila
+/.github/ @chamikara-amila
+/monitoring/ @chamikara-amila
+
+# E2E tests
+/e2e-tests/ @chamikara-amila

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  namespace: superchain
+data:
+  redis-host: "redis.superchain.svc.cluster.local"
+  order-service-url: "http://order-service.superchain.svc.cluster.local"
+  inventory-service-url: "http://inventory-service.superchain.svc.cluster.local"
+  notification-service-url: "http://notification-service.superchain.svc.cluster.local"

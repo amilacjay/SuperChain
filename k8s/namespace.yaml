@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: superchain
+  labels:
+    app.kubernetes.io/name: superchain
+    app.kubernetes.io/managed-by: helm

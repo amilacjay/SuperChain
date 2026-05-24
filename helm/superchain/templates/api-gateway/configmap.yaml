@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "superchain.fullname" . }}-api-gateway-config
+  namespace: {{ include "superchain.namespace" . }}
+  labels:
+    {{- include "superchain.serviceLabels" (dict "root" . "service" "api-gateway") | nindent 4 }}
+data:
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: {{ .Values.kafka.bootstrapServers | quote }}
+  ZIPKIN_ENDPOINT: {{ .Values.zipkin.endpoint | quote }}
+  REDIS_HOST: {{ .Values.redis.host | quote }}
+  REDIS_PORT: {{ .Values.redis.port | quote }}
+  LOG_LEVEL: {{ .Values.logging.level | quote }}
+  ORDER_SERVICE_URL: "http://{{ include "superchain.fullname" . }}-order-service"
+  INVENTORY_SERVICE_URL: "http://{{ include "superchain.fullname" . }}-inventory-service"
+  NOTIFICATION_SERVICE_URL: "http://{{ include "superchain.fullname" . }}-notification-service"

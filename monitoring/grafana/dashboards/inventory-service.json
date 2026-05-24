@@ -1,0 +1,115 @@
+{
+  "id": null,
+  "uid": "superchain-inventory-service",
+  "title": "SuperChain — Inventory Service",
+  "tags": ["superchain", "inventory-service"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "Redis Cache Hit Ratio",
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 8 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 0.5 }, { "color": "green", "value": 0.8 }]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "inventory_cache_hit_ratio", "legendFormat": "Hit Ratio", "refId": "A" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Stock Reservation Rate (per minute)",
+      "gridPos": { "x": 8, "y": 0, "w": 16, "h": 8 },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "lineWidth": 2 } },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "rate(inventory_reservations_total[1m]) * 60", "legendFormat": "Reservations / min", "refId": "A" },
+        { "expr": "rate(inventory_releases_total[1m]) * 60", "legendFormat": "Releases / min", "refId": "B" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Available Stock by SKU",
+      "gridPos": { "x": 0, "y": 8, "w": 24, "h": 10 },
+      "options": { "showHeader": true },
+      "fieldConfig": {
+        "defaults": { "unit": "short" },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Value" },
+            "properties": [
+              { "id": "displayName", "value": "Available Qty" },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 5 }, { "color": "green", "value": 20 }] } },
+              { "id": "custom.displayMode", "value": "color-background" }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        { "expr": "inventory_available_stock", "legendFormat": "{{sku_code}}", "refId": "A", "instant": true }
+      ],
+      "transformations": [
+        { "id": "labelsToFields", "options": { "valueLabel": "sku_code" } }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Cache Hit vs Miss",
+      "gridPos": { "x": 0, "y": 18, "w": 12, "h": 8 },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "lineWidth": 2 } },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "rate(inventory_cache_hits_total[5m])", "legendFormat": "Cache Hits/s", "refId": "A" },
+        { "expr": "rate(inventory_cache_misses_total[5m])", "legendFormat": "Cache Misses/s", "refId": "B" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Optimistic Lock Retries",
+      "gridPos": { "x": 12, "y": 18, "w": 12, "h": 8 },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "lineWidth": 2 } },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "rate(inventory_optimistic_lock_retries_total[5m])", "legendFormat": "Retries/s", "refId": "A" }
+      ],
+      "datasource": "Prometheus"
+    }
+  ]
+}

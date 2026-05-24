@@ -1,0 +1,110 @@
+global:
+  imageRegistry: ghcr.io/chamikara-amila
+
+replicaCount: 2
+
+image:
+  tag: latest
+  pullPolicy: IfNotPresent
+
+services:
+  apiGateway:
+    name: api-gateway
+    image:
+      repository: ghcr.io/chamikara-amila/superchain-api-gateway
+      tag: latest
+    port: 8080
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+  orderService:
+    name: order-service
+    image:
+      repository: ghcr.io/chamikara-amila/superchain-order-service
+      tag: latest
+    port: 8081
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+  inventoryService:
+    name: inventory-service
+    image:
+      repository: ghcr.io/chamikara-amila/superchain-inventory-service
+      tag: latest
+    port: 8082
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+  notificationService:
+    name: notification-service
+    image:
+      repository: ghcr.io/chamikara-amila/superchain-notification-service
+      tag: latest
+    port: 8083
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 250m
+        memory: 512Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  host: api.superchain.local
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+
+kafka:
+  bootstrapServers: kafka.superchain.svc.cluster.local:9092
+
+redis:
+  host: redis.superchain.svc.cluster.local
+  port: 6379
+
+zipkin:
+  endpoint: http://zipkin.superchain.svc.cluster.local:9411/api/v2/spans
+
+logging:
+  level: INFO
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+serviceAccount:
+  create: false
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/path: /actuator/prometheus
+  prometheus.io/port: "8080"
+
+probes:
+  liveness:
+    initialDelaySeconds: 60
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 30
+    periodSeconds: 5
+    failureThreshold: 3

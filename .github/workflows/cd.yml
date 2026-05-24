@@ -1,0 +1,70 @@
+name: CD — Deploy to Staging
+
+on:
+  workflow_run:
+    workflows: [ "CI" ]
+    types: [ completed ]
+    branches: [ main ]
+
+jobs:
+  deploy-staging:
+    name: Deploy to Staging (Kubernetes)
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+
+    environment:
+      name: staging
+      url: https://api.superchain.local
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.14.0
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Resolve image tag
+        id: image-tag
+        run: |
+          # Use the SHA of the triggering workflow run's head commit
+          echo "tag=${{ github.event.workflow_run.head_sha }}" >> $GITHUB_OUTPUT
+
+      - name: Deploy to staging
+        run: |
+          helm upgrade --install superchain ./helm/superchain \
+            --namespace superchain \
+            --create-namespace \
+            --values helm/superchain/values-dev.yaml \
+            --set image.tag=${{ steps.image-tag.outputs.tag }} \
+            --wait \
+            --timeout 5m \
+            --atomic
+
+      - name: Verify rollout
+        run: |
+          kubectl rollout status deployment/superchain-api-gateway -n superchain --timeout=120s
+          kubectl rollout status deployment/superchain-order-service -n superchain --timeout=120s
+          kubectl rollout status deployment/superchain-inventory-service -n superchain --timeout=120s
+          kubectl rollout status deployment/superchain-notification-service -n superchain --timeout=120s
+
+      - name: Notify deployment success
+        if: success()
+        run: |
+          echo "Deployed SuperChain ${{ steps.image-tag.outputs.tag }} to staging"
+
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          echo "Deployment failed, rolling back..."
+          helm rollback superchain -n superchain
