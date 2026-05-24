@@ -30,7 +30,7 @@
         <java.version>21</java.version>
         <spring-cloud.version>2024.0.0</spring-cloud.version>
         <testcontainers.version>1.20.4</testcontainers.version>
-        <micrometer-tracing.version>1.4.1</micrometer-tracing.version>
+        <micrometer-tracing.version>1.6.5</micrometer-tracing.version>
         <springdoc.version>2.7.0</springdoc.version>
         <nimbus-jose-jwt.version>9.47</nimbus-jose-jwt.version>
         <flyway.version>10.22.0</flyway.version>
