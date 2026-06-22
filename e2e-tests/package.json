@@ -10,7 +10,7 @@
     "install:browsers": "playwright install chromium"
   },
   "devDependencies": {
-    "@playwright/test": "^1.44.0",
+    "@playwright/test": "^1.61.0",
     "@types/node": "^20.0.0",
     "jsonwebtoken": "^9.0.2",
     "@types/jsonwebtoken": "^9.0.6",
